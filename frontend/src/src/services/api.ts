@@ -2,6 +2,17 @@ import { User, Project, Task, ProjectMember, Role } from '../types';
 
 const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001/api';
 
+type InviteResponse = {
+  message: string;
+  invite: {
+    id: string;
+    email: string;
+    role: 'admin' | 'member';
+    status: 'pending' | 'accepted' | 'cancelled';
+    expiresAt: string;
+  };
+};
+
 // ── Token helpers ────────────────────────────────────────────────────────────
 const TOKEN_KEY = 'progressly_token';
 const USER_KEY  = 'progressly_user';
@@ -92,7 +103,7 @@ export const api = {
   members: {
     getByProject: (projectId: string) => req<ProjectMember[]>(`/projects/${projectId}/members`),
     invite: (projectId: string, email: string, role: Role) =>
-      req<ProjectMember>(`/projects/${projectId}/members/invite`, {
+      req<InviteResponse>(`/projects/${projectId}/members/invite`, {
         method: 'POST', body: JSON.stringify({ email, role }),
       }),
     updateRole: (projectId: string, memberId: string, role: Role) =>

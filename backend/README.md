@@ -165,7 +165,7 @@ All routes require `Authorization: Bearer <token>` header.
 | POST | `/api/projects` | Create a new project |
 | GET | `/api/projects/:id` | Get project by ID |
 | PUT | `/api/projects/:id` | Update project (owner/admin) |
-| DELETE | `/api/projects/:id` | Delete project + all tasks/members (owner only) |
+| DELETE | `/api/projects/:id` | Delete project + all tasks/members (owner/admin) |
 
 ---
 
@@ -188,9 +188,11 @@ All routes require `Authorization: Bearer <token>` header.
 | Method | Endpoint | Body | Description |
 |---|---|---|---|
 | GET | `/api/projects/:projectId/members` | — | List all members |
-| POST | `/api/projects/:projectId/members/invite` | `{ email, role }` | Invite user by email |
-| PUT | `/api/projects/:projectId/members/:memberId/role` | `{ role }` | Change member role (owner only) |
-| DELETE | `/api/projects/:projectId/members/:memberId` | — | Remove member (owner only) |
+| POST | `/api/projects/:projectId/members/invite` | `{ email, role }` | Send invitation email |
+| GET | `/api/invites/:token` | — | Get invite details by token |
+| POST | `/api/invites/:token/accept` | — | Accept invite (logged in user) |
+| PUT | `/api/projects/:projectId/members/:memberId/role` | `{ role }` | Change member role (owner/admin) |
+| DELETE | `/api/projects/:projectId/members/:memberId` | — | Remove member (owner/admin) |
 
 **Roles:** `owner` · `admin` · `member`
 
@@ -203,13 +205,13 @@ All routes require `Authorization: Bearer <token>` header.
 | View project & tasks | ✅ | ✅ | ✅ |
 | Create tasks | ✅ | ✅ | ✅ |
 | Edit any task | ✅ | ✅ | ❌ |
-| Edit own assigned task status | ✅ | ✅ | ✅ |
+| Change status / assignee | ✅ | ✅ | ✅ |
 | Delete tasks | ✅ | ✅ | ❌ |
 | Invite members | ✅ | ✅ | ❌ |
-| Change member roles | ✅ | ❌ | ❌ |
-| Remove members | ✅ | ❌ | ❌ |
+| Change member roles | ✅ | ✅ | ❌ |
+| Remove members | ✅ | ✅ | ❌ |
 | Edit project info | ✅ | ✅ | ❌ |
-| Delete project | ✅ | ❌ | ❌ |
+| Delete project | ✅ | ✅ | ❌ |
 
 ---
 
@@ -232,8 +234,12 @@ All routes require `Authorization: Bearer <token>` header.
 **"Unauthorized" on all requests**  
 → Make sure the `Authorization: Bearer <token>` header is being sent. Check that the frontend `.env` has `VITE_API_URL` set correctly.
 
-**"User not found" after invite**  
-→ The invitee must already be registered in the system. Invite by their registered email.
+**"Invite email not sent"**  
+→ Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` in `.env`.
+
+**Invite flow**
+→ Existing account: user opens invite link, logs in, and accepts invite.
+→ No account yet: user registers with the invited email, then accepts invite from the same token.
 
 **CORS errors**  
 → The backend allows `localhost:5173`, `localhost:3000`, `localhost:4173` by default. If your frontend runs on a different port, update `app.enableCors()` in `src/main.ts`.

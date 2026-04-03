@@ -54,22 +54,18 @@ export class TasksService {
     });
     if (!task) throw new NotFoundException('Task not found');
 
-    // Members can only update tasks assigned to them (status only)
+    // Members can only update assignment and status.
     const requesterMembership = await this.memberModel.findOne({
       projectId: new Types.ObjectId(projectId),
       userId: new Types.ObjectId(requesterId),
     });
 
     if (requesterMembership.role === 'member') {
-      // Members can only update status of their assigned tasks
-      const assigneeId = task.assigneeId?.toString();
-      if (assigneeId !== requesterId) {
-        throw new ForbiddenException('Members can only update their own assigned tasks');
-      }
-      // Only allow status updates for members
-      if (dto.title || dto.description || dto.priority || dto.assigneeId !== undefined) {
-        // Allow owner/admin fields only for owner/admin
-        const filteredDto: UpdateTaskDto = { status: dto.status };
+      if (dto.title || dto.description || dto.priority) {
+        const filteredDto: UpdateTaskDto = {
+          status: dto.status,
+          assigneeId: dto.assigneeId,
+        };
         dto = filteredDto;
       }
     }

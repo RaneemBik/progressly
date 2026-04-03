@@ -91,7 +91,7 @@ export class ProjectsService {
   }
 
   async delete(projectId: string, userId: string) {
-    await this.checkOwner(projectId, userId);
+    await this.checkOwnerOrAdmin(projectId, userId);
 
     await Promise.all([
       this.projectModel.findByIdAndDelete(projectId),

@@ -5,7 +5,6 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Role } from '../../types';
 import { api } from '../../services/api';
-import { useStore } from '../../store/useStore';
 
 interface Props { isOpen: boolean; onClose: () => void; projectId: string; }
 
@@ -14,7 +13,6 @@ export function InviteMemberModal({ isOpen, onClose, projectId }: Props) {
   const [role, setRole] = useState<Role>('member');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const { dispatch } = useStore();
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,8 +20,7 @@ export function InviteMemberModal({ isOpen, onClose, projectId }: Props) {
     setIsLoading(true);
     setError('');
     try {
-      const newMember = await api.members.invite(projectId, email.trim(), role);
-      dispatch({ type: 'ADD_MEMBER', payload: newMember });
+      await api.members.invite(projectId, email.trim(), role);
       onClose();
       setEmail(''); setRole('member');
     } catch (err: any) {
@@ -54,7 +51,7 @@ export function InviteMemberModal({ isOpen, onClose, projectId }: Props) {
         </div>
         <div className="flex justify-end space-x-3 pt-4 mt-6 border-t border-brand-border">
           <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button type="submit" isLoading={isLoading}>Add Member</Button>
+          <Button type="submit" isLoading={isLoading}>Send Invite</Button>
         </div>
       </form>
     </Modal>

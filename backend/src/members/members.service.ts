@@ -3,18 +3,28 @@ import {
   NotFoundException,
   ForbiddenException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { randomBytes } from 'crypto';
 import { ProjectMember, ProjectMemberDocument } from './schemas/member.schema';
+import { ProjectInvite, ProjectInviteDocument } from './schemas/member-invite.schema';
 import { User, UserDocument } from '../users/schemas/user.schema';
+import { Project, ProjectDocument } from '../projects/schemas/project.schema';
 import { InviteMemberDto, UpdateMemberRoleDto } from './dto/member.dto';
+import { EmailService } from '../common/email.service';
 
 @Injectable()
 export class MembersService {
   constructor(
     @InjectModel(ProjectMember.name) private memberModel: Model<ProjectMemberDocument>,
+    @InjectModel(ProjectInvite.name) private inviteModel: Model<ProjectInviteDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(Project.name) private projectModel: Model<ProjectDocument>,
+    private emailService: EmailService,
+    private configService: ConfigService,
   ) {}
 
   async getByProject(projectId: string, requesterId: string) {
@@ -54,47 +64,141 @@ export class MembersService {
     });
     if (!requester) throw new ForbiddenException('Only owners and admins can invite members');
 
-    // Find the user to invite
+    const project = await this.projectModel.findById(projectId);
+    if (!project) throw new NotFoundException('Project not found');
+
+    const normalizedEmail = dto.email.toLowerCase();
+
+    // If target user already exists and already a member, stop.
     const userToInvite = await this.userModel.findOne({
-      email: dto.email.toLowerCase(),
+      email: normalizedEmail,
     });
-    if (!userToInvite) {
-      throw new NotFoundException(`No user found with email: ${dto.email}`);
+
+    if (userToInvite) {
+      const existing = await this.memberModel.findOne({
+        projectId: new Types.ObjectId(projectId),
+        userId: userToInvite._id,
+      });
+      if (existing) {
+        throw new ConflictException('User is already a member of this project');
+      }
     }
 
-    // Check if already a member
-    const existing = await this.memberModel.findOne({
+    // Prevent duplicate active invites.
+    const existingPendingInvite = await this.inviteModel.findOne({
       projectId: new Types.ObjectId(projectId),
-      userId: userToInvite._id,
+      email: normalizedEmail,
+      status: 'pending',
+      expiresAt: { $gt: new Date() },
     });
-    if (existing) {
-      throw new ConflictException('User is already a member of this project');
+    if (existingPendingInvite) {
+      throw new ConflictException('A pending invitation for this email already exists');
     }
 
-    const member = await this.memberModel.create({
+    const token = randomBytes(24).toString('hex');
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    const invite = await this.inviteModel.create({
       projectId: new Types.ObjectId(projectId),
-      userId: userToInvite._id,
+      email: normalizedEmail,
       role: dto.role,
+      invitedBy: new Types.ObjectId(requesterId),
+      token,
+      expiresAt,
+    });
+
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:5173');
+    const inviteLink = `${frontendUrl}/invite?token=${token}`;
+
+    try {
+      await this.emailService.sendProjectInvite({
+        to: normalizedEmail,
+        projectName: project.name,
+        role: dto.role,
+        inviteLink,
+      });
+    } catch (error) {
+      // Keep data consistent: do not keep a pending invite if email was not sent.
+      await this.inviteModel.findByIdAndDelete((invite as any)._id);
+      throw error;
+    }
+
+    return {
+      message: 'Invitation sent successfully',
+      invite: {
+        id: (invite as any)._id.toString(),
+        email: invite.email,
+        role: invite.role,
+        status: invite.status,
+        expiresAt: invite.expiresAt,
+      },
+    };
+  }
+
+  async getInviteByToken(token: string) {
+    const invite = await this.getPendingInvite(token);
+    const project = await this.projectModel.findById(invite.projectId);
+
+    return {
+      token,
+      projectId: invite.projectId.toString(),
+      projectName: project?.name || 'Project',
+      email: invite.email,
+      role: invite.role,
+      expiresAt: invite.expiresAt,
+      status: invite.status,
+    };
+  }
+
+  async validateInviteForEmail(token: string, email: string) {
+    const invite = await this.getPendingInvite(token);
+    if (invite.email !== email.toLowerCase()) {
+      throw new BadRequestException('This invite token is for a different email address');
+    }
+    return invite;
+  }
+
+  async acceptInvite(token: string, userId: string, userEmail: string) {
+    const invite = await this.getPendingInvite(token);
+
+    if (invite.email !== userEmail.toLowerCase()) {
+      throw new ForbiddenException('You can only accept invites sent to your email address');
+    }
+
+    const existingMember = await this.memberModel.findOne({
+      projectId: invite.projectId,
+      userId: new Types.ObjectId(userId),
+    });
+
+    if (!existingMember) {
+      await this.memberModel.create({
+        projectId: invite.projectId,
+        userId: new Types.ObjectId(userId),
+        role: invite.role,
+      });
+    }
+
+    await this.inviteModel.findByIdAndUpdate(invite._id, {
+      status: 'accepted',
+      acceptedBy: new Types.ObjectId(userId),
+      acceptedAt: new Date(),
     });
 
     return {
-      id: (member as any)._id.toString(),
-      projectId: member.projectId.toString(),
-      userId: member.userId.toString(),
-      userName: userToInvite.name,
-      userEmail: userToInvite.email,
-      role: member.role,
+      message: 'Invitation accepted successfully',
+      projectId: invite.projectId.toString(),
+      role: invite.role,
     };
   }
 
   async updateRole(projectId: string, memberId: string, requesterId: string, dto: UpdateMemberRoleDto) {
-    // Only owner can update roles
+    // Owner and admin can update roles (owner role itself is immutable)
     const requester = await this.memberModel.findOne({
       projectId: new Types.ObjectId(projectId),
       userId: new Types.ObjectId(requesterId),
-      role: 'owner',
+      role: { $in: ['owner', 'admin'] },
     });
-    if (!requester) throw new ForbiddenException('Only the project owner can change roles');
+    if (!requester) throw new ForbiddenException('Only owners and admins can change roles');
 
     const member = await this.memberModel.findOneAndUpdate(
       {
@@ -121,13 +225,13 @@ export class MembersService {
   }
 
   async remove(projectId: string, memberId: string, requesterId: string) {
-    // Only owner can remove members
+    // Owner and admin can remove members (cannot remove owner)
     const requester = await this.memberModel.findOne({
       projectId: new Types.ObjectId(projectId),
       userId: new Types.ObjectId(requesterId),
-      role: 'owner',
+      role: { $in: ['owner', 'admin'] },
     });
-    if (!requester) throw new ForbiddenException('Only the project owner can remove members');
+    if (!requester) throw new ForbiddenException('Only owners and admins can remove members');
 
     const member = await this.memberModel.findOne({
       _id: new Types.ObjectId(memberId),
@@ -138,5 +242,20 @@ export class MembersService {
 
     await this.memberModel.findByIdAndDelete(memberId);
     return { message: 'Member removed successfully' };
+  }
+
+  private async getPendingInvite(token: string) {
+    const invite = await this.inviteModel.findOne({ token });
+    if (!invite) throw new NotFoundException('Invitation not found');
+
+    if (invite.status !== 'pending') {
+      throw new BadRequestException('Invitation is no longer pending');
+    }
+
+    if (invite.expiresAt.getTime() < Date.now()) {
+      throw new BadRequestException('Invitation has expired');
+    }
+
+    return invite;
   }
 }

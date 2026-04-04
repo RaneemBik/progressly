@@ -1,4 +1,4 @@
-import React, { Children } from 'react';
+// React default import not required
 import { motion } from 'framer-motion';
 import {
   LayoutDashboard,

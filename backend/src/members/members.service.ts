@@ -258,4 +258,69 @@ export class MembersService {
 
     return invite;
   }
+
+  async getProjectInvitations(projectId: string, requesterId: string) {
+    // Only owner or admin can view invitations
+    const requester = await this.memberModel.findOne({
+      projectId: new Types.ObjectId(projectId),
+      userId: new Types.ObjectId(requesterId),
+      role: { $in: ['owner', 'admin'] },
+    });
+    if (!requester) throw new ForbiddenException('Only owners and admins can view invitations');
+
+    const invites = await this.inviteModel
+      .find({ projectId: new Types.ObjectId(projectId) })
+      .sort({ createdAt: -1 });
+
+    return Promise.all(
+      invites.map(async (invite) => {
+        const invitedByUser = await this.userModel.findById(invite.invitedBy);
+        const acceptedByUser = invite.acceptedBy ? await this.userModel.findById(invite.acceptedBy) : null;
+
+        return {
+          id: (invite as any)._id.toString(),
+          email: invite.email,
+          role: invite.role,
+          status: invite.status,
+          invitedBy: {
+            id: invite.invitedBy.toString(),
+            name: invitedByUser?.name || 'Unknown',
+            email: invitedByUser?.email || '',
+          },
+          acceptedBy: acceptedByUser ? {
+            id: invite.acceptedBy?.toString(),
+            name: acceptedByUser.name,
+            email: acceptedByUser.email,
+          } : null,
+          createdAt: invite.createdAt,
+          acceptedAt: invite.acceptedAt,
+          expiresAt: invite.expiresAt,
+        };
+      }),
+    );
+  }
+
+  async cancelInvitation(projectId: string, inviteId: string, requesterId: string) {
+    // Only owner or admin can cancel invitations
+    const requester = await this.memberModel.findOne({
+      projectId: new Types.ObjectId(projectId),
+      userId: new Types.ObjectId(requesterId),
+      role: { $in: ['owner', 'admin'] },
+    });
+    if (!requester) throw new ForbiddenException('Only owners and admins can cancel invitations');
+
+    const invite = await this.inviteModel.findOne({
+      _id: new Types.ObjectId(inviteId),
+      projectId: new Types.ObjectId(projectId),
+    });
+    if (!invite) throw new NotFoundException('Invitation not found');
+
+    if (invite.status !== 'pending') {
+      throw new BadRequestException('Can only cancel pending invitations');
+    }
+
+    await this.inviteModel.findByIdAndUpdate(inviteId, { status: 'cancelled' });
+
+    return { message: 'Invitation cancelled successfully' };
+  }
 }

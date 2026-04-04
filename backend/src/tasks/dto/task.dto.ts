@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsOptional, IsEnum, MinLength, MaxLength, IsArray } from 'class-validator';
 
 export class CreateTaskDto {
   @IsString()
@@ -22,6 +22,10 @@ export class CreateTaskDto {
   @IsOptional()
   @IsString()
   assigneeId?: string;
+
+  @IsOptional()
+  @IsArray()
+  dependsOn?: string[];
 }
 
 export class UpdateTaskDto {
@@ -46,4 +50,13 @@ export class UpdateTaskDto {
 
   @IsOptional()
   assigneeId?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  dependsOn?: string[];
+}
+
+export class AddDependencyDto {
+  @IsString()
+  dependsOnTaskId: string;
 }

@@ -24,6 +24,12 @@ export class Task {
 
   @Prop({ type: Types.ObjectId, ref: 'User', default: null })
   assigneeId: Types.ObjectId | null;
+
+  @Prop({ type: [Types.ObjectId], ref: 'Task', default: [] })
+  dependsOn: Types.ObjectId[];
+
+  @Prop({ default: false })
+  isBlocked: boolean;
 }
 
 export const TaskSchema = SchemaFactory.createForClass(Task);

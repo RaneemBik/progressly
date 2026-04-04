@@ -1,4 +1,4 @@
-import React from 'react';
+// React default import not required
 import { Layers, Github, Twitter, Linkedin } from 'lucide-react';
 export function Footer() {
   return (

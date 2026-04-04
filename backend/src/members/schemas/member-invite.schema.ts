@@ -33,6 +33,9 @@ export class ProjectInvite {
 
   @Prop({ type: Date, default: null })
   acceptedAt?: Date | null;
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 export const ProjectInviteSchema = SchemaFactory.createForClass(ProjectInvite);

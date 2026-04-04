@@ -5,6 +5,7 @@ import { TasksController } from './tasks.controller';
 import { Task, TaskSchema } from './schemas/task.schema';
 import { ProjectMember, ProjectMemberSchema } from '../members/schemas/member.schema';
 import { User, UserSchema } from '../users/schemas/user.schema';
+import { DependencyValidatorService } from './services/dependency-validator.service';
 
 @Module({
   imports: [
@@ -15,7 +16,7 @@ import { User, UserSchema } from '../users/schemas/user.schema';
     ]),
   ],
   controllers: [TasksController],
-  providers: [TasksService],
+  providers: [TasksService, DependencyValidatorService],
   exports: [MongooseModule],
 })
 export class TasksModule {}

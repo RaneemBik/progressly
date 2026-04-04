@@ -1,4 +1,4 @@
-import React from 'react';
+// React default import not required
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ThreeBackground } from '../components/landing/ThreeBackground';

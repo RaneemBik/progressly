@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FolderKanban, CheckSquare, Users, ChevronRight, Trash2 } from 'lucide-react';
 import { Project } from '../../types';
@@ -19,7 +19,7 @@ const ACCENT_CLASSES = [
 export function ProjectCard({ project, index }: Props) {
   const { state, dispatch } = useStore();
   const [deleting, setDeleting] = useState(false);
-  const navigate = useNavigate();
+  // navigation not used here; kept out to avoid unused variable
   const ac = ACCENT_CLASSES[project.id.charCodeAt(project.id.length - 1) % ACCENT_CLASSES.length];
 
   // Check if current user is owner

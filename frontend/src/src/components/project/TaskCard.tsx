@@ -1,6 +1,6 @@
-import React from 'react';
+// React default import not required
 import { motion } from 'framer-motion';
-import { Edit2, Trash2, AlignLeft, MessageSquare } from 'lucide-react';
+import { Edit2, Trash2, AlignLeft } from 'lucide-react';
 import { Task } from '../../types';
 interface TaskCardProps {
   task: Task;
@@ -8,7 +8,7 @@ interface TaskCardProps {
   onDelete: (taskId: string) => void;
 }
 export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
-  const handleDragStart = (e: React.DragEvent) => {
+  const handleDragStart = (e: any) => {
     e.dataTransfer.setData('taskId', task.id);
     e.dataTransfer.effectAllowed = 'move';
     // Small delay to allow the drag image to be generated before hiding the original
@@ -17,7 +17,7 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
       el.style.opacity = '0.5';
     }, 0);
   };
-  const handleDragEnd = (e: React.DragEvent) => {
+  const handleDragEnd = (e: any) => {
     const el = e.target as HTMLElement;
     el.style.opacity = '1';
   };
@@ -42,8 +42,8 @@ export function TaskCard({ task, onEdit, onDelete }: TaskCardProps) {
         scale: 0.9
       }}
       draggable
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
+      onDragStart={handleDragStart as any}
+      onDragEnd={handleDragEnd as any}
       onClick={() => onEdit(task)}
       className="glass-panel p-4 rounded-lg cursor-grab active:cursor-grabbing group hover:border-brand-accent/50 transition-colors relative">
       

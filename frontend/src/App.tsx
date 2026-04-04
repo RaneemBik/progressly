@@ -1,4 +1,4 @@
-import React from 'react';
+// React import not needed with the new JSX transform
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { StoreProvider } from './src/store/useStore';
 import { Navbar } from './src/components/layout/Navbar';

@@ -1,4 +1,4 @@
-import React from 'react';
+// React import not needed with automatic JSX runtime
 import { motion } from 'framer-motion';
 import { FolderKanban, CheckSquare, Clock, CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../store/useStore';

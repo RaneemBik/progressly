@@ -3,6 +3,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { MembersService } from './members.service';
 import { MembersController } from './members.controller';
 import { InvitesController } from './invites.controller';
+import { ProjectInvitationsController } from './project-invitations.controller';
 import { ProjectMember, ProjectMemberSchema } from './schemas/member.schema';
 import { ProjectInvite, ProjectInviteSchema } from './schemas/member-invite.schema';
 import { User, UserSchema } from '../users/schemas/user.schema';
@@ -18,7 +19,7 @@ import { EmailService } from '../common/email.service';
       { name: Project.name, schema: ProjectSchema },
     ]),
   ],
-  controllers: [MembersController, InvitesController],
+  controllers: [MembersController, InvitesController, ProjectInvitationsController],
   providers: [MembersService, EmailService],
   exports: [MembersService, MongooseModule],
 })

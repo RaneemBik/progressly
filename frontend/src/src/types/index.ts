@@ -28,6 +28,8 @@ export interface Task {
   assigneeId?: string;
   assigneeName?: string;
   priority: TaskPriority;
+  dependsOn?: string[];
+  isBlocked?: boolean;
   createdAt: string;
 }
 
@@ -41,4 +43,46 @@ export interface ProjectMember {
   userEmail: string;
   role: Role;
   avatar?: string;
+}
+
+export interface DependencyGraphNode {
+  id: string;
+  label: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  isBlocked: boolean;
+  assigneeId?: string;
+}
+
+export interface DependencyGraphEdge {
+  from: string;
+  to: string;
+  label: string;
+}
+
+export interface DependencyGraph {
+  nodes: DependencyGraphNode[];
+  edges: DependencyGraphEdge[];
+}
+
+export type InviteStatus = 'pending' | 'accepted' | 'cancelled';
+
+export interface ProjectInvitation {
+  id: string;
+  email: string;
+  role: Role;
+  status: InviteStatus;
+  invitedBy: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  acceptedBy?: {
+    id: string;
+    name: string;
+    email: string;
+  } | null;
+  createdAt: string;
+  acceptedAt?: string | null;
+  expiresAt: string;
 }

@@ -98,6 +98,15 @@ export const api = {
       if (!pid) throw new Error('projectId required');
       return req<void>(`/projects/${pid}/tasks/${id}`, { method: 'DELETE' });
     },
+    getGraph: (projectId: string) => req<any>(`/projects/${projectId}/tasks/graph`),
+    addDependency: (projectId: string, taskId: string, dependsOnTaskId: string) =>
+      req<Task>(`/projects/${projectId}/tasks/${taskId}/dependencies`, {
+        method: 'POST', body: JSON.stringify({ dependsOnTaskId }),
+      }),
+    removeDependency: (projectId: string, taskId: string, dependencyId: string) =>
+      req<Task>(`/projects/${projectId}/tasks/${taskId}/dependencies/${dependencyId}`, {
+        method: 'DELETE',
+      }),
   },
 
   members: {
@@ -112,5 +121,11 @@ export const api = {
       }),
     remove: (projectId: string, memberId: string) =>
       req<void>(`/projects/${projectId}/members/${memberId}`, { method: 'DELETE' }),
+  },
+
+  invitations: {
+    getByProject: (projectId: string) => req<any[]>(`/projects/${projectId}/invitations`),
+    cancel: (projectId: string, inviteId: string) =>
+      req<void>(`/projects/${projectId}/invitations/${inviteId}`, { method: 'DELETE' }),
   },
 };

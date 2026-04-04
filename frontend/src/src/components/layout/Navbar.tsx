@@ -1,6 +1,6 @@
-import React from 'react';
+// React default import not required
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+// motion not used in Navbar
 import { Layers, LogOut, User } from 'lucide-react';
 import { useStore } from '../../store/useStore';
 import { Button } from '../ui/Button';

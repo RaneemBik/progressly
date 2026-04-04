@@ -10,7 +10,7 @@ import {
   Request,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
-import { CreateTaskDto, UpdateTaskDto } from './dto/task.dto';
+import { CreateTaskDto, UpdateTaskDto, AddDependencyDto } from './dto/task.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('projects/:projectId/tasks')
@@ -49,5 +49,33 @@ export class TasksController {
     @Param('taskId') taskId: string,
   ) {
     return this.tasksService.delete(projectId, taskId, req.user.id);
+  }
+
+  @Get('graph')
+  async getDependencyGraph(
+    @Request() req,
+    @Param('projectId') projectId: string,
+  ) {
+    return this.tasksService.getDependencyGraph(projectId, req.user.id);
+  }
+
+  @Post(':taskId/dependencies')
+  async addDependency(
+    @Request() req,
+    @Param('projectId') projectId: string,
+    @Param('taskId') taskId: string,
+    @Body() dto: AddDependencyDto,
+  ) {
+    return this.tasksService.addDependency(projectId, taskId, req.user.id, dto);
+  }
+
+  @Delete(':taskId/dependencies/:dependencyId')
+  async removeDependency(
+    @Request() req,
+    @Param('projectId') projectId: string,
+    @Param('taskId') taskId: string,
+    @Param('dependencyId') dependencyId: string,
+  ) {
+    return this.tasksService.removeDependency(projectId, taskId, req.user.id, dependencyId);
   }
 }

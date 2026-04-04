@@ -1,0 +1,23 @@
+# Root gitignore for Progressly
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+dist-*/
+
+# Environment files
+.env
+.env.*
+
+# Postman tests and exports (do not push)
+postman/
+
+# OS files
+.DS_Store
+
+# Editor directories
+.vscode/
+.idea/

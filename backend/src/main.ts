@@ -9,7 +9,7 @@ async function bootstrap() {
   // Enable CORS for local + deployed frontends
   const configuredOrigins = [process.env.CLIENT_URL, process.env.FRONTEND_URL]
     .filter(Boolean)
-    .map((origin) => origin!.trim());
+    .map((origin) => origin!.trim().replace(/\/$/, ''));
 
   app.enableCors({
     origin: (origin, callback) => {
@@ -19,9 +19,12 @@ async function bootstrap() {
       }
 
       const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
-      const isConfigured = configuredOrigins.includes(origin);
+      const normalizedOrigin = origin.replace(/\/$/, '');
+      const isConfigured = configuredOrigins.includes(normalizedOrigin);
+      const isVercelPreview = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin);
+      const allowByDefault = configuredOrigins.length === 0;
 
-      if (isLocal || isConfigured) {
+      if (isLocal || isConfigured || isVercelPreview || allowByDefault) {
         callback(null, true);
         return;
       }

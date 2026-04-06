@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { MembersService } from './members.service';
 import { MembersController } from './members.controller';
@@ -12,6 +13,7 @@ import { EmailService } from '../common/email.service';
 
 @Module({
   imports: [
+    ConfigModule,
     MongooseModule.forFeature([
       { name: ProjectMember.name, schema: ProjectMemberSchema },
       { name: ProjectInvite.name, schema: ProjectInviteSchema },

@@ -110,15 +110,23 @@ CLIENT_URL=https://your-frontend-domain.com
 Create `.env` file in the `frontend` directory:
 
 ```env
-# Optional: Explicitly set API URL (auto-detects from window.location if not set)
+# Optional: Explicitly set API URL (auto-detects if not set)
 VITE_API_URL=http://localhost:3000/api
 ```
 
 **Production Frontend Configuration:**
 ```env
-# In production, the app will automatically use your domain:3000/api unless explicitly set
-VITE_API_URL=https://your-api-domain.com/api
+# Option 1 (recommended for this Vercel monorepo): leave VITE_API_URL unset.
+# The app auto-uses: https://<your-frontend-domain>/_/backend/api
+
+# Option 2 (if backend is deployed separately):
+# VITE_API_URL=https://your-api-domain.com/api
 ```
+
+**Important for Vercel:**
+- This repo uses `vercel.json` with backend route prefix `/_/backend`.
+- If you manually set `VITE_API_URL`, it must include that prefix when using the same Vercel project:
+  `VITE_API_URL=https://your-frontend-domain/_/backend/api`
 
 ### 3. Install Dependencies
 

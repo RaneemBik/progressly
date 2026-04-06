@@ -10,6 +10,7 @@ import { MembersModule } from '../members/members.module';
 
 @Module({
   imports: [
+    ConfigModule,
     UsersModule,
     MembersModule,
     PassportModule,

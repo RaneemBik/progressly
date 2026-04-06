@@ -1,4 +1,4 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 
@@ -50,9 +50,7 @@ export class EmailService {
     if (!host || !user || !pass) {
       this.logger.warn('SMTP is not configured. Invite email not sent.');
       this.logger.log(`Invite link for ${params.to}: ${params.inviteLink}`);
-      throw new ServiceUnavailableException(
-        'Invite email service is not configured. Please set SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and SMTP_FROM in backend .env',
-      );
+      return;
     }
 
     const transporter = nodemailer.createTransport({
@@ -62,12 +60,18 @@ export class EmailService {
       auth: { user, pass },
     });
 
-    await transporter.sendMail({
-      from,
-      to: params.to,
-      subject,
-      text,
-      html,
-    });
+    try {
+      await transporter.sendMail({
+        from,
+        to: params.to,
+        subject,
+        text,
+        html,
+      });
+    } catch (error) {
+      this.logger.warn(`Failed to send invite email to ${params.to}. Keeping invite in DB.`);
+      this.logger.error((error as Error).message);
+      this.logger.log(`Invite link for ${params.to}: ${params.inviteLink}`);
+    }
   }
 }

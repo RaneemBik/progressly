@@ -110,18 +110,12 @@ export class MembersService {
     const frontendUrl = this.configService.get<string>('FRONTEND_URL', 'http://localhost:5173');
     const inviteLink = `${frontendUrl}/invite?token=${token}`;
 
-    try {
-      await this.emailService.sendProjectInvite({
-        to: normalizedEmail,
-        projectName: project.name,
-        role: dto.role,
-        inviteLink,
-      });
-    } catch (error) {
-      // Keep data consistent: do not keep a pending invite if email was not sent.
-      await this.inviteModel.findByIdAndDelete((invite as any)._id);
-      throw error;
-    }
+    await this.emailService.sendProjectInvite({
+      to: normalizedEmail,
+      projectName: project.name,
+      role: dto.role,
+      inviteLink,
+    });
 
     return {
       message: 'Invitation sent successfully',

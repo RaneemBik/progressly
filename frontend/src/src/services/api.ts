@@ -1,6 +1,22 @@
 import { User, Project, Task, ProjectMember, Role, DependencyGraph } from '../types';
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3001/api';
+const env = (import.meta as any).env || {};
+const API_BASE = env.VITE_API_URL || env.VITE_API_BASE_URL || (() => {
+  if (typeof window !== 'undefined' && window.location) {
+    const origin = window.location.origin;
+    const hostname = window.location.hostname;
+    const isLocal = hostname === 'localhost' || hostname === '127.0.0.1';
+
+    if (isLocal) {
+      return 'http://localhost:3000/api';
+    }
+
+    // Vercel monorepo deployment with backend routePrefix: /_/backend
+    return `${origin}/_/backend/api`;
+  }
+
+  return 'http://localhost:3000/api';
+})();
 const TOKEN_KEY = 'progressly_token';
 const USER_KEY  = 'progressly_user';
 

@@ -91,15 +91,33 @@ JWT_EXPIRES_IN=24h
 EMAIL_USER=your-email@gmail.com
 EMAIL_PASSWORD=your-app-specific-password
 
-# Client URL
+# Client URL (for CORS - set to your frontend domain in production)
 CLIENT_URL=http://localhost:5173
+```
+
+**Production Backend Configuration:**
+```env
+PORT=3000
+NODE_ENV=production
+MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/progressly
+JWT_SECRET=your_secure_jwt_secret_key
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASSWORD=your-app-specific-password
+CLIENT_URL=https://your-frontend-domain.com
 ```
 
 #### Frontend (.env)
 Create `.env` file in the `frontend` directory:
 
 ```env
-VITE_API_BASE_URL=http://localhost:3000/api
+# Optional: Explicitly set API URL (auto-detects from window.location if not set)
+VITE_API_URL=http://localhost:3000/api
+```
+
+**Production Frontend Configuration:**
+```env
+# In production, the app will automatically use your domain:3000/api unless explicitly set
+VITE_API_URL=https://your-api-domain.com/api
 ```
 
 ### 3. Install Dependencies
@@ -399,6 +417,40 @@ Production build will be in `frontend/dist`
 
 ## Troubleshooting
 
+### Failed to Fetch / API Connection Errors
+
+**Issue:** Getting "Failed to fetch" when trying to login or use the app
+
+**Solution:**
+
+1. **Verify backend is running:**
+   ```bash
+   cd backend
+   npm run start:dev  # Development
+   # or
+   npm run start:prod  # Production
+   ```
+
+2. **Check CORS configuration in backend `.env`:**
+   ```env
+   # For local development
+   CLIENT_URL=http://localhost:5173
+   
+   # For deployment, set to your frontend domain
+   CLIENT_URL=https://your-frontend-domain.com
+   ```
+
+3. **Verify frontend API URL:**
+   - If `VITE_API_URL` is not set, the app will auto-detect using window.location
+   - For custom API endpoints, set in frontend `.env`:
+     ```env
+     VITE_API_URL=https://your-api-domain.com/api
+     ```
+
+4. **Check network tab in browser DevTools:**
+   - Look at the failed request to see the CORS error message
+   - Ensure the API URL is correct (should be `http://localhost:3000/api` for local dev)
+
 ### Connection to MongoDB Failed
 - Ensure MongoDB is running (`mongod` for local)
 - Check `MONGO_URI` in `.env`
@@ -408,13 +460,60 @@ Production build will be in `frontend/dist`
 - Backend (3000): `lsof -i :3000` and kill the process
 - Frontend (5173): `lsof -i :5173` and kill the process
 
-### CORS Errors
-- Ensure backend is running on `http://localhost:3000`
-- Check `CLIENT_URL` in backend `.env`
-
 ### Dependencies Not Installing
 - Delete `node_modules` and `package-lock.json`
 - Run `npm install` again
+
+## Deployment Guide
+
+### Environment Variables for Production
+
+**Backend Production (.env):**
+```env
+PORT=3000
+NODE_ENV=production
+MONGO_URI=mongodb+srv://user:password@cluster.mongodb.net/progressly
+JWT_SECRET=your_very_secure_jwt_secret_key_change_this
+JWT_EXPIRES_IN=24h
+EMAIL_USER=your-email@gmail.com
+EMAIL_PASSWORD=your-app-specific-password
+CLIENT_URL=https://your-frontend-domain.com
+```
+
+**Frontend Production (.env):**
+```env
+# Optional - auto-detects if not set
+VITE_API_URL=https://your-api-domain.com/api
+```
+
+### Deployment Checklist
+
+- [ ] MongoDB Atlas cluster created and configured
+- [ ] Backend `.env` configured with production values
+- [ ] Frontend `.env` configured with correct API URL
+- [ ] `npm run build` successful in backend
+- [ ] `npm run build` successful in frontend
+- [ ] Backend server deployed (Heroku, Railway, Vercel, AWS, etc.)
+- [ ] Frontend deployed (Vercel, Netlify, AWS S3, etc.)
+- [ ] `CLIENT_URL` in backend matches deployed frontend URL
+- [ ] Test login with deployed backend and frontend
+- [ ] Verify CORS headers in browser DevTools Network tab
+
+### Common Deployment Issues
+
+**CORS Error after Deployment:**
+- Check that `CLIENT_URL` in backend `.env` matches your frontend domain exactly
+- Include protocol (https://) and exclude trailing slashes
+- Restart backend after changing `.env`
+
+**API Returns 404:**
+- Verify API URL includes `/api` prefix (e.g., `https://api.example.com/api`)
+- Check that backend is deployed and running
+
+**Seed Not Working in Production:**
+- Seed script is for development only
+- Use your production database management tools to add test data
+- Or manually create users through the signup endpoint
 
 ## Contributing
 

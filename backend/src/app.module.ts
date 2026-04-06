@@ -16,7 +16,10 @@ import { MembersModule } from './members/members.module';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGODB_URI', 'mongodb://localhost:27017/progressly'),
+        uri:
+          configService.get<string>('MONGODB_URI') ||
+          configService.get<string>('MONGO_URI') ||
+          'mongodb://localhost:27017/progressly',
       }),
       inject: [ConfigService],
     }),

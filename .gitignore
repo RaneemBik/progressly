@@ -1,0 +1,85 @@
+# Root gitignore for Progressly
+
+# Node modules
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+dist-*/
+build/
+
+# Environment files - NEVER COMMIT
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+
+# Postman tests and exports (do not push)
+/postman/
+Postman_API.postman_collection.json
+Postman_Env.postman_environment.json
+
+# Tests
+test/
+tests/
+*.test.js
+*.test.ts
+*.spec.js
+*.spec.ts
+coverage/
+.nyc_output/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE and Editor directories
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.sublime-workspace
+.sublime-project
+*.iml
+.project
+.settings/
+.classpath
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+*.js.map
+
+# Package manager locks (optional - can be included)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Local environment and secrets
+.env.prod
+.env.staging
+secrets/
+.aws/credentials
+
+# Misc
+.cache/
+.parcel-cache/
+*.pem
+*.key
